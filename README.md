@@ -1,15 +1,18 @@
 <p align="center">
-  <a href="https://deepliquidity.fun"><img src="./assets/deep-og.png" alt="DEEP — Launch deeper." width="100%" /></a>
+  <a href="https://deepliquidity.fun"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/deep-hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/deep-hero-light.svg" />
+    <img src="./assets/deep-hero-dark.svg" alt="The Jupiter adapter for DeepSwap: a Jupiter route passing through a DeepSwap pool." width="100%" />
+  </picture></a>
 </p>
 
-<h3 align="center">The Jupiter AMM adapter for DeepSwap, the DEX of the DEEP launchpad on Solana.</h3>
-
 <p align="center">
-  <a href="https://deepliquidity.fun"><img alt="App" src="https://img.shields.io/badge/App-mainnet-00F0FF?style=for-the-badge&labelColor=0E141A" /></a>
-  <a href="https://github.com/Deep-Liquidity/deep-sdk"><img alt="SDK" src="https://img.shields.io/badge/SDK-TypeScript-AEC6FF?style=for-the-badge&labelColor=0E141A" /></a>
-  <a href="https://api.deepliquidity.fun/v1/openapi.json"><img alt="API" src="https://img.shields.io/badge/API-OpenAPI%203.1-34F6A8?style=for-the-badge&labelColor=0E141A" /></a>
-  <a href="https://x.com/LaunchOnDL"><img alt="X @LaunchOnDL" src="https://img.shields.io/badge/X-%40LaunchOnDL-DDE3EC?style=for-the-badge&logo=x&logoColor=white&labelColor=0E141A" /></a>
-  <a href="https://t.me/LaunchOnDL"><img alt="Telegram @LaunchOnDL" src="https://img.shields.io/badge/Telegram-%40LaunchOnDL-34F6A8?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0E141A" /></a>
+  <a href="https://deepliquidity.fun"><b>App</b></a> ·
+  <a href="https://github.com/Deep-Liquidity/deep-sdk">TypeScript SDK</a> ·
+  <a href="https://api.deepliquidity.fun/v1/openapi.json">API (OpenAPI 3.1)</a> ·
+  <a href="https://docs.deepliquidity.fun/docs">Docs</a> ·
+  <a href="https://x.com/LaunchOnDL">X @LaunchOnDL</a> ·
+  <a href="https://t.me/LaunchOnDL">Telegram chat</a>
 </p>
 
 ---
@@ -21,7 +24,7 @@ AMM of the DEEP launchpad. Label: `DeepSwap`.
 
 |                   |                                                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------- |
-| Program           | `deep-amm`, `HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP` (mainnet-beta and devnet)            |
+| Program           | `deep-amm`, `HCrCy6bzHhZ1b6bXwQAucEFkKXyzYMh3hgAR8UPrYSEP` (mainnet-beta)                       |
 | Pool account      | `PoolState` (637 bytes, Anchor discriminator `f7ede3f5d7c3de46`)                                |
 | Swap instruction  | `swap_base_input(amount_in: u64, minimum_amount_out: u64)`, discriminator `8fbe5adac41e33de`    |
 | Swap modes        | ExactIn only (`supports_exact_out() == false`)                                                  |
@@ -49,6 +52,14 @@ DEEP then adds its own **V1 fee model** (`fee_model` = 1): a new file `src/curve
 quote token, new `AmmConfig` and `PoolState` fields carved out of upstream's padding (both
 account sizes are unchanged, and an account written before V1 reads as legacy), and a V1
 branch in the swap handlers. This code is DEEP's, not upstream's.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/deep-fees-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/deep-fees-light.svg" />
+    <img src="./assets/deep-fees-dark.svg" alt="The fee of a trade goes to two places: the pool's liquidity providers and DEEP." width="100%" />
+  </picture>
+</p>
 
 ## How quotes are computed
 
@@ -216,12 +227,11 @@ to the unit in all three.
 
 The **parity tests** use Jupiter's `jupiter-amm-test-kit`. For each swap the kit quotes
 with `DeepSwapAmm::quote`, executes the native `swap_base_input` in LiteSVM against the
-program binary (`tests/fixtures/deepswap.so`: the release build of deep-amm that is deployed
-on mainnet-beta, executable hash
+program binary (`tests/fixtures/deepswap.so`: a mainnet release build of deep-amm, executable hash
 `17e8f45289d6ffda8e1b7b6e948d5c4b97fb1f8a2c748d6431177184300b6052`), and asserts
 that the output token delta equals `quote.out_amount` exactly.
 
-- `devnet_wsol_pool`: devnet pool `HxRCxiLSTaT7dsP5DLBH1s8hbGa815Q8JuUhZVmcLw5S`
+- The snapshot test (the first test in `tests/parity.rs`): a real pool, `HxRCxiLSTaT7dsP5DLBH1s8hbGa815Q8JuUhZVmcLw5S`
   (WSOL / `BgDhdvnYVwSDuSZFmbEE8B48ygtEghgq9yoHmtV2DxUY`; 4.95 SOL / 158.4M tokens; 0.30%
   trade fee with 1/3 to the protocol). It runs 8 swaps, 4 in each direction, from dust up
   to several times the input reserve.
@@ -241,13 +251,10 @@ that the output token delta equals `quote.out_amount` exactly.
   rate: exactly a 10% sell, with the config's `max_reward_rate` lowered to 1 bps to show
   that it does not affect an existing pool).
 
-The account fixtures are a snapshot of a devnet pool on the legacy fee model; the V1 tests
-patch a copy of it. To re-snapshot from chain (this overwrites the account fixtures but keeps
-an existing `deepswap.so`; delete that file to re-dump it):
-
-```sh
-REFRESH=1 RPC=https://api.devnet.solana.com cargo test --test parity devnet_wsol_pool
-```
+The account fixtures are a snapshot of a real pool on the legacy fee model, taken on a test
+cluster; the V1 tests patch a copy of it. The header of `tests/parity.rs` has the command that
+snapshots it from chain again (this overwrites the account fixtures but keeps an existing
+`deepswap.so`; delete that file to re-dump it).
 
 Do not `cargo update` `solana-clock`, `solana-last-restart-slot` or `solana-slot-history`
 past 3.2.0. LiteSVM 0.14 needs wincode 0.5.5, and `Cargo.lock` holds them at 3.1.x.
@@ -264,8 +271,8 @@ past 3.2.0. LiteSVM 0.14 needs wincode 0.5.5, and `Cargo.lock` holds them at 3.1
 
 ## Status
 
-- The program is deployed on **mainnet-beta** (since 2026-10-08) and on devnet, at the same
-  program id. Every mainnet pool uses the V1 fee model.
+- The program is deployed on **mainnet-beta** (since 2026-10-08). Every mainnet pool uses the
+  V1 fee model.
 - Jupiter's on-chain program cannot CPI into a new program id until Jupiter adds a `Swap`
   variant for it. `Swap::Placeholder` exists only for the off-chain test kit. The
   instruction layout is byte-identical to cp-swap (`Swap::RaydiumCP`), but that variant
@@ -279,4 +286,4 @@ own code instead.
 
 ## Links
 
-[Website and app](https://deepliquidity.fun) · [Docs](https://docs.deepliquidity.fun/docs) · [SDK](https://github.com/Deep-Liquidity/deep-sdk) · [Blog](https://blog.deepliquidity.fun) · [Status](https://status.deepliquidity.fun) · [X](https://x.com/LaunchOnDL) · [Telegram](https://t.me/LaunchOnDL)
+[Website and app](https://deepliquidity.fun) · [Docs](https://docs.deepliquidity.fun/docs) · [Developers](https://developers.deepliquidity.fun) · [SDK](https://github.com/Deep-Liquidity/deep-sdk) · [Blog](https://blog.deepliquidity.fun) · [Status](https://status.deepliquidity.fun) · [X](https://x.com/LaunchOnDL) · [Telegram chat](https://t.me/LaunchOnDL) · [Launch alerts](https://t.me/DeepDeploys) · [@Deep_Terminal_Bot](https://t.me/Deep_Terminal_Bot)
